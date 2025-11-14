@@ -209,6 +209,44 @@ router.get('/:id', async (req, res, next) => {
     }
 });
 
+// ============================================
+// GET /api/asignaciones/usuario/:id
+// Obtener todas las asignaciones hechas a un empleado
+// ============================================
+
+router.get('/usuario/:id', async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const connection = await getConnection();
+
+        const [asignaciones] = await connection.query(
+            `SELECT a.id,
+                    a.activo_id,
+                    a.empleado_id,
+                    a.fecha_entrega,
+                    a.fecha_devolucion,
+                    a.estado_entrega,
+                    ac.nombre AS activo_nombre,
+                    ac.codigo_activo
+             FROM asignaciones a
+             LEFT JOIN activos ac ON a.activo_id = ac.id
+             WHERE a.empleado_id = ?
+             ORDER BY a.fecha_entrega DESC`,
+            [id]
+        );
+
+        connection.release();
+
+        res.json({
+            success: true,
+            data: asignaciones
+        });
+
+    } catch (error) {
+        next(error);
+    }
+});
+
 /**
  * PUT /api/asignaciones/:id
  * Actualizar una asignación
@@ -269,5 +307,38 @@ router.put('/:id', verificarRol(['administrador', 'empleado']), async (req, res,
         next(error);
     }
 });
+
+router.post('/asignar-activo', async (req, res, next) => {
+    try {
+        const { activo_id, empleado_id, fecha_entrega, estado_entrega } = req.body;
+
+        if (!activo_id || !empleado_id) {
+            return res.status(400).json({
+                success: false,
+                message: "activo_id y empleado_id son obligatorios"
+            });
+        }
+
+        const connection = await getConnection();
+
+        const [result] = await connection.query(
+            `INSERT INTO asignaciones (activo_id, empleado_id, fecha_entrega, estado_entrega)
+             VALUES (?, ?, ?, ?)`,
+            [activo_id, empleado_id, fecha_entrega, estado_entrega || null]
+        );
+
+        connection.release();
+
+        res.json({
+            success: true,
+            message: "Activo asignado correctamente",
+            asignacion_id: result.insertId
+        });
+
+    } catch (error) {
+        next(error);
+    }
+});
+
 
 export default router;
