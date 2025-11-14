@@ -1,0 +1,1204 @@
+{
+	"info": {
+		"_postman_id": "16dadcf0-f071-4590-b47d-cffc682d7a9a",
+		"name": "Sistema de Gestión de Inventario y Licencias",
+		"description": "Colección completa de endpoints para el sistema de gestión de activos, licencias, asignaciones, usuarios, reportes y alertas",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "31113772"
+	},
+	"item": [
+		{
+			"name": "Autenticación",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    console.log('Token guardado:', jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"empleado3@example.com\",\n    \"contraseña\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Iniciar sesión y obtener token JWT"
+					},
+					"response": []
+				},
+				{
+					"name": "Registro",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"admin\",\n    \"apellido\": \"admin\",\n    \"email\": \"admin@example.com\",\n    \"contraseña\": \"password123\",\n    \"rol\": \"administrador\",\n    \"numero_identificacion\": \"123456789\",\n    \"departamento_id\": 3,\n    \"cargo\": \"Desarrollador\",\n    \"fecha_contratacion\": \"2025-11-04\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/registro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"registro"
+							]
+						},
+						"description": "Registrar nuevo usuario (roles: administrador, tecnico, empleado)"
+					},
+					"response": []
+				},
+				{
+					"name": "Ver Perfil",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/perfil",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"perfil"
+							]
+						},
+						"description": "Obtener información del usuario autenticado"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Activos",
+			"item": [
+				{
+					"name": "Listar Activos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/activos?pagina=1&limite=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"activos"
+							],
+							"query": [
+								{
+									"key": "pagina",
+									"value": "1"
+								},
+								{
+									"key": "limite",
+									"value": "20"
+								},
+								{
+									"key": "estado",
+									"value": "disponible",
+									"disabled": true
+								},
+								{
+									"key": "categoria_id",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "busqueda",
+									"value": "laptop",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Obtener todos los activos con filtros opcionales"
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Activo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"codigo_activo\": \"DESK-001\",\n    \"nombre\": \"Computadora de Escritorio\",\n    \"descripcion\": \"Dell OptiPlex 7090\",\n    \"categoria_id\": 1,\n    \"estado\": \"disponible\",\n    \"marca\": \"HP\",\n    \"modelo\": \"OptiPlex 7090\",\n    \"numero_serie\": \"XYZ123456\",\n    \"fecha_adquisicion\": \"2025-01-15\",\n    \"costo_adquisicion\": 1200.00,\n    \"ubicacion\": \"Oficina\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/activos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"activos"
+							]
+						},
+						"description": "Crear un nuevo activo (requiere rol: administrador o tecnico)"
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Activo",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/activos/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"activos",
+								"1"
+							]
+						},
+						"description": "Obtener detalles de un activo específico"
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Activo",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Computadora de Escritorio Actualizada\",\n    \"estado\": \"en_mantenimiento\",\n    \"ubicacion\": \"Departamento IT\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/activos/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"activos",
+								"1"
+							]
+						},
+						"description": "Actualizar un activo existente"
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Activo",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/activos/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"activos",
+								"1"
+							]
+						},
+						"description": "Eliminar un activo (solo administrador)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Licencias",
+			"item": [
+				{
+					"name": "Listar Licencias",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/licencias?pagina=1&limite=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"licencias"
+							],
+							"query": [
+								{
+									"key": "pagina",
+									"value": "1"
+								},
+								{
+									"key": "limite",
+									"value": "20"
+								},
+								{
+									"key": "estado",
+									"value": "vigente",
+									"disabled": true
+								},
+								{
+									"key": "proveedor",
+									"value": "Microsoft",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Listar todas las licencias con filtros"
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Licencia",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre_software\": \"Microsoft Office 365\",\n    \"tipo_licencia\": \"Comercial\",\n    \"clave_licencia\": \"XXXXX-XXXXX-XXXXX\",\n    \"proveedor\": \"Microsoft\",\n    \"fecha_adquisicion\": \"2025-01-01\",\n    \"fecha_vencimiento\": \"2026-01-01\",\n    \"costo_anual\": 150.00,\n    \"cantidad_licencias\": 10,\n    \"contacto_proveedor\": \"support@microsoft.com\",\n    \"notas\": \"Licencia empresarial\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/licencias",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"licencias"
+							]
+						},
+						"description": "Crear nueva licencia (administrador o tecnico)"
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Licencia",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/licencias/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"licencias",
+								"1"
+							]
+						},
+						"description": "Obtener detalles de una licencia"
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Licencia",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre_software\": \"Microsoft Office 365 Business\",\n    \"fecha_vencimiento\": \"2026-06-01\",\n    \"costo_anual\": 180.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/licencias/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"licencias",
+								"1"
+							]
+						},
+						"description": "Actualizar licencia existente"
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Licencia",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/licencias/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"licencias",
+								"1"
+							]
+						},
+						"description": "Eliminar licencia (solo administrador)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Asignaciones",
+			"item": [
+				{
+					"name": "Listar Asignaciones",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/asignaciones?pagina=1&limite=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"asignaciones"
+							],
+							"query": [
+								{
+									"key": "pagina",
+									"value": "1"
+								},
+								{
+									"key": "limite",
+									"value": "20"
+								},
+								{
+									"key": "empleado_id",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "activo_id",
+									"value": "1",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Listar asignaciones de activos"
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Asignación",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"activo_id\": 1,\n    \"empleado_id\": 5,\n    \"fecha_entrega\": \"2025-11-08\",\n    \"estado_entrega\": \"excelente\",\n    \"notas\": \"Laptop para desarrollo\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/asignaciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"asignaciones"
+							]
+						},
+						"description": "Asignar activo a empleado"
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Asignación",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/asignaciones/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"asignaciones",
+								"1"
+							]
+						},
+						"description": "Obtener detalles de asignación"
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Asignación (Devolución)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"fecha_devolucion\": \"2025-12-08\",\n    \"estado_entrega\": \"bueno\",\n    \"notas\": \"Activo devuelto en buen estado\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/asignaciones/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"asignaciones",
+								"1"
+							]
+						},
+						"description": "Actualizar asignación (registrar devolución)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Usuarios",
+			"item": [
+				{
+					"name": "Listar Usuarios",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios?pagina=1&limite=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios"
+							],
+							"query": [
+								{
+									"key": "pagina",
+									"value": "1"
+								},
+								{
+									"key": "limite",
+									"value": "20"
+								},
+								{
+									"key": "rol",
+									"value": "tecnico",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Listar usuarios (solo administrador)"
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Usuario",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"1"
+							]
+						},
+						"description": "Obtener usuario específico"
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Usuario",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Usuario Actualizado\",\n    \"email\": \"nuevo@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"1"
+							]
+						},
+						"description": "Actualizar datos de usuario"
+					},
+					"response": []
+				},
+				{
+					"name": "Cambiar Rol",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"rol\": \"administrador\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/1/rol",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"1",
+								"rol"
+							]
+						},
+						"description": "Cambiar rol de usuario (solo administrador)"
+					},
+					"response": []
+				},
+				{
+					"name": "Cambiar Estado",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"estado\": \"inactivo\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/1/estado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"1",
+								"estado"
+							]
+						},
+						"description": "Cambiar estado de usuario (solo administrador)"
+					},
+					"response": []
+				},
+				{
+					"name": "Cambiar Contraseña",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contraseña_actual\": \"password123\",\n    \"contraseña_nueva\": \"nuevapassword456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/1/cambiar-contraseña",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"1",
+								"cambiar-contraseña"
+							]
+						},
+						"description": "Cambiar contraseña de usuario"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reportes",
+			"item": [
+				{
+					"name": "Resumen General",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reportes/resumen",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reportes",
+								"resumen"
+							]
+						},
+						"description": "Obtener resumen general de activos y licencias"
+					},
+					"response": []
+				},
+				{
+					"name": "Reporte de Activos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reportes/activos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reportes",
+								"activos"
+							],
+							"query": [
+								{
+									"key": "categoria_id",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "estado",
+									"value": "disponible",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Reporte detallado de activos"
+					},
+					"response": []
+				},
+				{
+					"name": "Reporte de Licencias",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reportes/licencias",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reportes",
+								"licencias"
+							],
+							"query": [
+								{
+									"key": "estado",
+									"value": "vigente",
+									"disabled": true
+								},
+								{
+									"key": "vencidas",
+									"value": "true",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Reporte detallado de licencias"
+					},
+					"response": []
+				},
+				{
+					"name": "Activos por Empleado",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reportes/activos-por-empleado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reportes",
+								"activos-por-empleado"
+							]
+						},
+						"description": "Reporte de activos asignados por empleado"
+					},
+					"response": []
+				},
+				{
+					"name": "Activos en Mantenimiento",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reportes/mantenimiento",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reportes",
+								"mantenimiento"
+							]
+						},
+						"description": "Activos con más de 1 año en uso"
+					},
+					"response": []
+				},
+				{
+					"name": "Análisis de Costos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reportes/analisis-costos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reportes",
+								"analisis-costos"
+							]
+						},
+						"description": "Análisis de costos de activos y licencias"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Alertas",
+			"item": [
+				{
+					"name": "Listar Alertas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/alertas?pagina=1&limite=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"alertas"
+							],
+							"query": [
+								{
+									"key": "pagina",
+									"value": "1"
+								},
+								{
+									"key": "limite",
+									"value": "20"
+								},
+								{
+									"key": "leida",
+									"value": "false",
+									"disabled": true
+								},
+								{
+									"key": "prioridad",
+									"value": "alta",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Listar alertas con filtros"
+					},
+					"response": []
+				},
+				{
+					"name": "Alertas Pendientes",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/alertas/pendientes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"alertas",
+								"pendientes"
+							]
+						},
+						"description": "Obtener alertas no leídas"
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Alerta",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/alertas/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"alertas",
+								"1"
+							]
+						},
+						"description": "Obtener detalles de una alerta"
+					},
+					"response": []
+				},
+				{
+					"name": "Marcar Alerta como Leída",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/alertas/1/marcar-leida",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"alertas",
+								"1",
+								"marcar-leida"
+							]
+						},
+						"description": "Marcar una alerta como leída"
+					},
+					"response": []
+				},
+				{
+					"name": "Marcar Todas como Leídas",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/alertas/marcar-todas/leidas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"alertas",
+								"marcar-todas",
+								"leidas"
+							]
+						},
+						"description": "Marcar todas las alertas como leídas"
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Alerta",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/alertas/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"alertas",
+								"1"
+							]
+						},
+						"description": "Eliminar una alerta"
+					},
+					"response": []
+				},
+				{
+					"name": "Generar Alertas de Licencias",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/alertas/generar-alertas-licencias",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"alertas",
+								"generar-alertas-licencias"
+							]
+						},
+						"description": "Generar alertas automáticas para licencias próximas a vencer (solo administrador)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/health",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"health"
+					]
+				},
+				"description": "Verificar que el servidor está activo"
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
